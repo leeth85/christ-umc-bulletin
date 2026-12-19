@@ -1,5 +1,14 @@
 # WORKLOG — Christ UMC Digital Bulletin
 
+## 2026-12-19 (Google Sheets 웹앱 연결 완료)
+- **사용한 도구**: Antigravity + Aside Browser + Git/GitHub CLI
+- **바꾼 내용**:
+  - 새 구글 스프레드시트(`Christ UMC Digital Bulletin & Attendance`) 및 바인딩된 Apps Script(`Christ UMC Bulletin Backend`) 생성, `GoogleSheets_Code.gs` 배포(`Execute as: Me`, `Who has access: Anyone`)
+  - 배포된 `/exec` 웹앱 URL을 `docs/index.html`의 `store.globalWebhook`에 연결 및 릴리스 버전 갱신(`20261219-cumc-4`)
+- **다음 할 일**:
+  - Admin 모드에서 `Private Sheet Admin Key` 최초 설정, 이메일 라우팅·주일 리포트 스케줄 저장 및 Admin 기본 비밀번호 변경
+  - 원하실 경우 전용 PDF 드래그&드롭 주보 발행 페이지(관리자용) 구축 및 이번 주 실제 주보 업데이트
+
 ## 2026-12-19 (2차 — 10:00 AM Sanctuary 단일 예배 전환 & 방문자 자동화 Connect Card 직결)
 - **사용한 도구**: Antigravity (Node syntax check, Aside mobile 390px QA, Git/GitHub)
 - **바꾼 내용**:
