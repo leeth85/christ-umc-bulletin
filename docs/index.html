@@ -1424,9 +1424,13 @@ html[data-skin="a"] .checkin-card { background: linear-gradient(180deg, #FFFDF9 
     <div id="panel-connect" class="tab-panel">
       <div class="card">
         <div class="card-header" style="color:var(--connect-blue);"><i class="fa-solid fa-id-card"></i> Digital Connect Card</div>
-        <p style="font-size:13px; color:var(--mute); margin-bottom:14px; line-height:1.55;">
-          Welcome to Christ UMC! Whether this is your first visit or you worship with us every week, we would love to connect with you. New visitors are also invited to see an usher after the service—we have a gift for you!
+        <p style="font-size:13px; color:var(--mute); margin-bottom:12px; line-height:1.55;">
+          Welcome to Christ UMC! Fill out our connect card below and Pastor Caleb will send you a short welcome hello the next morning. New visitors are also invited to see an usher after the 10:00 AM Sanctuary service—we have a gift for you!
         </p>
+        <div style="margin-bottom:14px; padding:10px 12px; border-radius:10px; background:#FDF3F3; border:1px solid #F0D9DB; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:12.5px;">
+          <span style="color:#5C1D1D; font-weight:600;">First time here? Watch Pastor Caleb's 1-min welcome video</span>
+          <a href="https://leeth85.github.io/guest-welcome-system/christumc/" target="_blank" rel="noopener" style="color:#A20000; font-weight:800; text-decoration:underline; white-space:nowrap;">Open I'm New Page ↗</a>
+        </div>
 
         <label class="form-label">Which service are you attending?</label>
         <select id="connectServiceSelect" class="form-select"></select>
@@ -1440,42 +1444,72 @@ html[data-skin="a"] .checkin-card { background: linear-gradient(180deg, #FFFDF9 
           <button type="button" onclick="deleteSelectedServiceOption()" class="btn-danger" style="width:100%;">Remove Selected Service Option</button>
         </div>
 
-        <label class="form-label">I am a...</label>
+        <label class="form-label">Is this your first time with us? *</label>
         <select id="connectStatusSelect" class="form-select">
-          <option value="First-Time Guest">First-Time Guest</option>
-          <option value="Returning Guest">Returning Guest</option>
-          <option value="Regular Attender / Member" selected>Regular Attender / Member</option>
+          <option value="First time" selected>First time</option>
+          <option value="I've been a few times">I've been a few times</option>
+          <option value="I'm a regular, just updating my info">I'm a regular, just updating my info</option>
         </select>
 
-        <div style="margin-bottom:12px;">
-          <label class="form-label">Full Name *</label>
-          <input type="text" id="input-connectName" placeholder="Your name (and family members, if checking in together)" class="form-input-box">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+          <div>
+            <label class="form-label">First Name *</label>
+            <input type="text" id="input-connectFirst" placeholder="First name" autocomplete="given-name" class="form-input-box">
+          </div>
+          <div>
+            <label class="form-label">Last Name *</label>
+            <input type="text" id="input-connectLast" placeholder="Last name" autocomplete="family-name" class="form-input-box">
+          </div>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
           <div>
-            <label class="form-label">Email</label>
-            <input type="email" id="input-connectEmail" placeholder="you@example.com" class="form-input-box">
+            <label class="form-label">Email *</label>
+            <input type="email" id="input-connectEmail" placeholder="you@example.com" autocomplete="email" class="form-input-box">
           </div>
           <div>
-            <label class="form-label">Phone</label>
-            <input type="tel" id="input-connectPhone" placeholder="(815) 555-0123" class="form-input-box">
+            <label class="form-label">Mobile Phone</label>
+            <input type="tel" id="input-connectPhone" placeholder="(815) 555-0123" autocomplete="tel" class="form-input-box">
           </div>
         </div>
+        <div style="margin-bottom:12px;">
+          <label class="form-label">Mailing Address <span style="font-weight:400;color:var(--mute);">(Optional, so we can send a note)</span></label>
+          <input type="text" id="input-connectAddress" placeholder="Street, City, State, ZIP" autocomplete="street-address" class="form-input-box">
+        </div>
 
-        <label class="form-label">How can we connect with you? (Optional)</label>
+        <label class="form-label">How should we stay in touch? *</label>
+        <div class="check-group" id="connectContactGroup" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+          <label class="check-row"><input type="checkbox" value="Email" checked> <span>Email</span></label>
+          <label class="check-row"><input type="checkbox" value="Text messages"> <span>Text messages</span></label>
+        </div>
+
+        <label class="form-label">I'd love to learn more about... (Optional)</label>
         <div class="check-group" id="connectInterestsGroup">
-          <label class="check-row"><input type="checkbox" value="Learn more about Christ UMC"> <span>I'd like to learn more about Christ UMC</span></label>
-          <label class="check-row"><input type="checkbox" value="Speak with a pastor"> <span>I'd like a pastor to contact me</span></label>
-          <label class="check-row"><input type="checkbox" value="Interested in serving / volunteering"> <span>I'm interested in serving or volunteering</span></label>
-          <label class="check-row"><input type="checkbox" value="Update my contact information"> <span>Please update my contact information</span></label>
+          <label class="check-row"><input type="checkbox" value="Kids (birth to 5th grade)" onchange="toggleConnectKidsField(this.checked)"> <span>Kids (birth to 5th grade)</span></label>
+          <label class="check-row"><input type="checkbox" value="Youth (6th to 12th grade)"> <span>Youth (6th to 12th grade)</span></label>
+          <label class="check-row"><input type="checkbox" value="Young adults"> <span>Young adults</span></label>
+          <label class="check-row"><input type="checkbox" value="Adult groups and classes"> <span>Adult groups and classes</span></label>
+          <label class="check-row"><input type="checkbox" value="Outreach programs"> <span>Outreach programs</span></label>
+          <label class="check-row"><input type="checkbox" value="Worship and music"> <span>Worship and music</span></label>
+          <label class="check-row"><input type="checkbox" value="Just looking for now"> <span>Just looking for now</span></label>
         </div>
 
-        <div style="margin-bottom:14px;">
-          <label class="form-label">Comments or Questions (Optional)</label>
-          <textarea id="input-connectNotes" placeholder="Anything else you'd like our pastors or office to know?" class="form-textarea-box" style="height:96px;"></textarea>
+        <div id="connectKidsWrap" style="display:none; margin-bottom:12px;">
+          <label class="form-label">Kids' names and ages <span style="font-weight:400;color:var(--mute);">(so our children's leaders can greet them by name)</span></label>
+          <input type="text" id="input-connectKids" placeholder="e.g., Emma (7), Noah (4)" class="form-input-box">
         </div>
 
-        <button type="button" onclick="submitConnectCard()" class="action-btn" style="background:var(--connect-blue); color:#fff;">Submit Connect Card</button>
+        <div style="margin-bottom:12px;">
+          <label class="form-label">How can we pray for you? <span style="font-weight:400;color:var(--mute);">(Only our pastors see this)</span></label>
+          <textarea id="input-connectNotes" placeholder="Share a prayer request or anything you'd like our pastors to know" class="form-textarea-box" style="height:92px;"></textarea>
+        </div>
+
+        <label class="check-row" style="align-items:flex-start; margin-bottom:14px; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:10px; padding:10px 12px;">
+          <input type="checkbox" id="input-connectConsent" style="margin-top:3px; flex-shrink:0;">
+          <span style="font-size:12.5px; line-height:1.45;"><b>Permission *</b><br>Yes, Christ UMC may contact me the way I chose above. I can reply STOP at any time. Message and data rates may apply to texts.</span>
+        </label>
+
+        <button type="button" id="btnSubmitConnectCard" onclick="submitConnectCard()" class="action-btn" style="background:var(--connect-blue); color:#fff;">Send My Connect Card</button>
+        <div id="connectSuccessBanner" style="display:none; margin-top:12px; padding:14px; border-radius:12px; background:#ECFDF5; border:1.5px solid #10B981; color:#065F46; font-size:13.5px; line-height:1.5;"></div>
       </div>
 
       <div class="card-header"><i class="fa-solid fa-check-double"></i> My Recent Check-Ins on This Device</div>
@@ -1816,7 +1850,7 @@ let currentViewerIdx = 0;
 let isHistoryView = false;
 
 const store = /*STORE_START*/{
-  "deploymentTimestamp": 1797700000000,
+  "deploymentTimestamp": 1797780000000,
   "reportEmail": "",
   "reportHour": "13",
   "welcomeAlertEmails": "",
@@ -1844,7 +1878,7 @@ const store = /*STORE_START*/{
   "badgeEnabled": { "worship": true, "giving": false },
   "bulletinDate": "2026-11-08",
   "worshipOrder": "†Please stand as you are able\n\n* Prelude | Kate Blair (8:00, 10:00 DR); Risë' Barker, Ken Whitmore (10:00 YR)\n* Welcome, Gather, Grow, and Go | Rev. Jane Bradford (8:00); Jane Reuber (10:00 DR); Sharon Mouri (10:00 YR)\n* Breakthrough Prayer\n* †Opening Hymn #698 — \"God of the Ages\"\n* †Call to Worship\n  We honor the Lord whose blessings provide abundantly.\n  **We honor the veterans who served and sacrificed selflessly.**\n  Lead us in creating a firm and righteous legacy through you.\n  **Teach us to live and give graciously, bearing lasting fruit.**\n* †The Peace\n* What You Been Up To?\n* Prayers and the Lord's Prayer | Rev. Jane Bradford\n* Anthem — \"I'm Rich\" | Hands of Christ Puppets\n* †Scripture — Proverbs 13:22, John 12:24 | Daniel Persinger (8:00); Ellyn Walker (10:00 DR); Andrew Gummow (10:00 YR)\n* Sermon — \"How to Be Rich: Legacy\" | Rev. Caleb Hong\n* The Sacrament of Holy Communion\n* Offering and †Doxology #95\n* †Closing Hymn #555 — \"Forward Through the Ages\"\n* †Benediction\n* †Postlude\n\n_New visitors are invited to see an usher after the service. We have a gift for you!_",
-  "serviceInfo": "• 8:00 AM — Sunday Worship\n• 10:00 AM — Sunday Worship (Dining Room & Youth Room)\n• 11:30 AM — \"Opposite of Jericho\" Prayer Walk every Sunday (Door #2)\n\nChurch Office: info@christumc.cc · (815) 399-5910\nWebsite: www.christumc.cc",
+  "serviceInfo": "• 10:00 AM — Sunday Worship (Sanctuary, Door #2)\n• 11:30 AM — \"Opposite of Jericho\" Prayer Walk every Sunday (Door #2)\n\nChurch Office: info@christumc.cc · (815) 399-5910\nWebsite: www.christumc.cc",
   "bibleHeading": "Proverbs 13:22, John 12:24 (NRSVUE)",
   "biblePassage": "Proverbs 13:22\n22. The good leave an inheritance to their children's children, but the sinner's wealth is laid up for the righteous.\n\nJohn 12:24\n24. \"Very truly, I tell you, unless a grain of wheat falls into the earth and dies, it remains just a single grain, but if it dies it bears much fruit.\"",
   "sermonTitle": "How to Be Rich: Legacy",
@@ -1853,7 +1887,7 @@ const store = /*STORE_START*/{
   "questions": "1. Who left a spiritual or personal legacy of faith and generosity that shaped your life today?\n\n2. In John 12:24, Jesus compares a fruitful life to a grain of wheat planted in the earth. Where might God be inviting you to plant your time, gifts, or resources?\n\n3. What kind of legacy do you hope future generations at Christ UMC and in your family will inherit?",
   "hymnLyrics": "# †Opening Hymn (UMH #698): \"God of the Ages\" | Text: Daniel C. Roberts (1876)\n1. God of the ages, whose almighty hand\nleads forth in beauty all the starry band\nof shining worlds in splendor through the skies,\nour grateful songs before thy throne arise.\n\n2. Thy love divine hath led us in the past;\nin this free land with thee our lot is cast;\nbe thou our ruler, guardian, guide, and stay,\nthy Word our law, thy paths our chosen way.\n\n3. From war's alarms, from deadly pestilence,\nbe thy strong arm our ever sure defense;\nthy true religion in our hearts increase;\nthy bounteous goodness nourish us in peace.\n\n4. Refresh thy people on their toilsome way;\nlead us from night to never-ending day;\nfill all our lives with love and grace divine,\nand glory, laud, and praise be ever thine.\n\n# Anthem: \"I'm Rich\" | Hands of Christ Puppets\nSpecial Ministry Presentation by Hands of Christ Puppets.\n\n# †Doxology (UMH #95) | Praise God, from Whom All Blessings Flow\nPraise God, from whom all blessings flow;\nPraise him, all creatures here below;\nPraise him above, ye heavenly host;\nPraise Father, Son, and Holy Ghost.\nAmen.\n\n# †Closing Hymn (UMH #555): \"Forward Through the Ages\" | Text: Frederick Lucian Hosmer (1908)\n1. Forward through the ages, in unbroken line,\nmove the faithful spirits at the call divine;\ngifts in differing measure, hearts of one accord,\nmanifold the service, one the sure reward.\n\nRefrain:\nForward through the ages, in unbroken line,\nmove the faithful spirits at the call divine.\n\n2. Wider grows the kingdom, reign of love and light;\nfor it we must labor, till our faith is sight.\nProphets have proclaimed it, martyrs testified,\npoets sung its glory, heroes for it died.\n(Refrain)\n\n3. Not alone we conquer, not alone we fall;\nin each loss or triumph lose or triumph all.\nBound by God's far purpose in one living whole,\nmove we on together to the shining goal.\n(Refrain)",
   "churchNews": "1. 2026 Church Conference\n: Next Sunday, November 15 at 1:30 PM · Dining Room\nJoin us in the Dining Room for this year's Church Conference, led by the District Superintendent, where we'll review the church's mission and ministries, hear key reports, and discuss goals for 2027.\n\n2. \"Tribes, Lifestyles, and Teachings of the Original Inhabitants of Northern Illinois\"\n: Next Sunday, November 15 at 11:30 AM · Coffee House (Enter Door #5)\nThe Diversity Team welcomes Eliminate Racism 815's Co-Director, Dick Rundall, who will share about the tribes, lifestyles, and teachings of the original inhabitants of northern Illinois. Eliminate Racism 815 aims to create the beloved community that Martin Luther King, Jr. described. Invite friends and join us in the Coffee House (enter door #5) for this special program to learn about our Native American tribes.\n\n3. Thanksgiving Basket Project\nYou are invited to help make this year's Thanksgiving Basket project a success for 175 families in our community! Temple Beth-El has graciously agreed to allow us to use their space to prepare baskets.\nVolunteers are needed to assemble and/or distribute boxes on 11/20, 11/21, and 11/23. For details, see the weekly eNews. To volunteer, contact Linda Bjur (815.742.5343 / cherise79@comcast.net).\nEach basket will provide a full traditional Thanksgiving dinner and enough food to sustain a family for a week. To support this project financially, please make checks payable to CUMC (memo: \"Thanksgiving Baskets\") or give with Tithe.ly. Each basket is approximately $125, but any amount is appreciated.\n\n4. \"An Invitation from Jesus is Calling\"\n: Sunday, November 22 at 11:30 AM · Dining Room\nJoin seminarian Daniel Persinger in the Dining Room for \"An Invitation from Jesus is Calling\", a workshop to learn about the history of the UMC and John Wesley's theology of participating in our faith, as well as spiritual practices that can be implemented in our daily lives. Daniel invites you to participate more in your faith journey through this exciting workshop for his class on Discipleship and Teaching.\n\n5. Cookie Blitz Bakers Needed!\n: Sunday, December 12 from 9:00 AM – 12:00 PM · Coffee House\nBoxed cookies and quilted holiday items will be available for sale just in time for Christmas in the Coffee House at the annual Cookie Blitz! Proceeds support missions for women and children. United Women in Faith is asking all church members to consider baking 4–5 dozen homemade Christmas Cookies for the sale for drop-off on Wednesday, 12/9 (12:00–7:00 PM) or Thursday, 12/10 (8:00 AM–5:00 PM). If you have questions, please contact Peg at pagiannangeli@gmail.com.\n\n6. Our November Mission Coin Offering Goes to NIJFON\nNorthern Illinois Justice For Our Neighbors (NIJFON) provides free, high-quality legal services to low-income immigrants and engages in education and advocacy efforts. In addition to legal services provided by local skilled attorneys, staff and volunteers provide hospitality, needed childcare, assist with paperwork, and offer legal consultations for every immigrant who comes to the clinic. Offerings may be made at a worship service, with the Tithe.ly app, or with a check to CUMC (memo: \"coins\").",
-  "serviceOptions": ["8:00 AM Service", "10:00 AM (Dining Room)", "10:00 AM (Youth Room)", "Online Worship"],
+  "serviceOptions": ["10:00 AM Sanctuary", "Online Worship"],
   "musicSheets": [],
   "confessions": [],
   "connectCards": [],
@@ -1867,7 +1901,7 @@ const store = /*STORE_START*/{
       "bibleHeading": "Proverbs 13:22, John 12:24 (NRSVUE)",
       "biblePassage": "Proverbs 13:22\n22. The good leave an inheritance to their children's children, but the sinner's wealth is laid up for the righteous.\n\nJohn 12:24\n24. \"Very truly, I tell you, unless a grain of wheat falls into the earth and dies, it remains just a single grain, but if it dies it bears much fruit.\"",
       "worshipOrder": "†Please stand as you are able\n\n* Prelude | Kate Blair (8:00, 10:00 DR); Risë' Barker, Ken Whitmore (10:00 YR)\n* Welcome, Gather, Grow, and Go | Rev. Jane Bradford (8:00); Jane Reuber (10:00 DR); Sharon Mouri (10:00 YR)\n* Breakthrough Prayer\n* †Opening Hymn #698 — \"God of the Ages\"\n* †Call to Worship\n  We honor the Lord whose blessings provide abundantly.\n  **We honor the veterans who served and sacrificed selflessly.**\n  Lead us in creating a firm and righteous legacy through you.\n  **Teach us to live and give graciously, bearing lasting fruit.**\n* †The Peace\n* What You Been Up To?\n* Prayers and the Lord's Prayer | Rev. Jane Bradford\n* Anthem — \"I'm Rich\" | Hands of Christ Puppets\n* †Scripture — Proverbs 13:22, John 12:24 | Daniel Persinger (8:00); Ellyn Walker (10:00 DR); Andrew Gummow (10:00 YR)\n* Sermon — \"How to Be Rich: Legacy\" | Rev. Caleb Hong\n* The Sacrament of Holy Communion\n* Offering and †Doxology #95\n* †Closing Hymn #555 — \"Forward Through the Ages\"\n* †Benediction\n* †Postlude\n\n_New visitors are invited to see an usher after the service. We have a gift for you!_",
-      "serviceInfo": "• 8:00 AM — Sunday Worship\n• 10:00 AM — Sunday Worship (Dining Room & Youth Room)\n• 11:30 AM — \"Opposite of Jericho\" Prayer Walk every Sunday (Door #2)\n\nChurch Office: info@christumc.cc · (815) 399-5910\nWebsite: www.christumc.cc",
+      "serviceInfo": "• 10:00 AM — Sunday Worship (Sanctuary, Door #2)\n• 11:30 AM — \"Opposite of Jericho\" Prayer Walk every Sunday (Door #2)\n\nChurch Office: info@christumc.cc · (815) 399-5910\nWebsite: www.christumc.cc",
       "summary": "1. Rethinking True Wealth (Proverbs 13:22)\n   A lasting inheritance is more than material possessions—it is a firm and righteous legacy of faith, generosity, and integrity passed from generation to generation.\n\n2. The Paradox of the Seed (John 12:24)\n   What we cling to for ourselves remains a single grain, but what we place into God's hands in love and service multiplies into lasting fruit.\n\n3. Living and Giving Graciously\n   Every act of faithfulness, sacrifice, and generosity plants seeds that bless lives far beyond our own.",
       "questions": "1. Who left a spiritual or personal legacy of faith and generosity that shaped your life today?\n\n2. In John 12:24, Jesus compares a fruitful life to a grain of wheat planted in the earth. Where might God be inviting you to plant your time, gifts, or resources?\n\n3. What kind of legacy do you hope future generations at Christ UMC and in your family will inherit?",
       "hymnLyrics": "# †Opening Hymn (UMH #698): \"God of the Ages\" | Text: Daniel C. Roberts (1876)\n1. God of the ages, whose almighty hand\nleads forth in beauty all the starry band\nof shining worlds in splendor through the skies,\nour grateful songs before thy throne arise.\n\n2. Thy love divine hath led us in the past;\nin this free land with thee our lot is cast;\nbe thou our ruler, guardian, guide, and stay,\nthy Word our law, thy paths our chosen way.\n\n3. From war's alarms, from deadly pestilence,\nbe thy strong arm our ever sure defense;\nthy true religion in our hearts increase;\nthy bounteous goodness nourish us in peace.\n\n4. Refresh thy people on their toilsome way;\nlead us from night to never-ending day;\nfill all our lives with love and grace divine,\nand glory, laud, and praise be ever thine.\n\n# Anthem: \"I'm Rich\" | Hands of Christ Puppets\nSpecial Ministry Presentation by Hands of Christ Puppets.\n\n# †Doxology (UMH #95) | Praise God, from Whom All Blessings Flow\nPraise God, from whom all blessings flow;\nPraise him, all creatures here below;\nPraise him above, ye heavenly host;\nPraise Father, Son, and Holy Ghost.\nAmen.\n\n# †Closing Hymn (UMH #555): \"Forward Through the Ages\" | Text: Frederick Lucian Hosmer (1908)\n1. Forward through the ages, in unbroken line,\nmove the faithful spirits at the call divine;\ngifts in differing measure, hearts of one accord,\nmanifold the service, one the sure reward.\n\nRefrain:\nForward through the ages, in unbroken line,\nmove the faithful spirits at the call divine.\n\n2. Wider grows the kingdom, reign of love and light;\nfor it we must labor, till our faith is sight.\nProphets have proclaimed it, martyrs testified,\npoets sung its glory, heroes for it died.\n(Refrain)\n\n3. Not alone we conquer, not alone we fall;\nin each loss or triumph lose or triumph all.\nBound by God's far purpose in one living whole,\nmove we on together to the shining goal.\n(Refrain)",
@@ -1885,7 +1919,7 @@ const store = /*STORE_START*/{
       "bibleHeading": "Matthew 6:6–10 (NRSVUE)",
       "biblePassage": "6. \"But whenever you pray, go into your room and shut the door and pray to your Father who is in secret, and your Father who sees in secret will reward you.\n7. \"When you are praying, do not heap up empty phrases as the Gentiles do, for they think that they will be heard because of their many words.\n8. \"Do not be like them, for your Father knows what you need before you ask him.\n9. \"Pray, then, in this way: Our Father in heaven, hallowed be your name.\n10. \"Your kingdom come. Your will be done, on earth as it is in heaven.\"",
       "worshipOrder": "†Please stand as you are able\n\n* Prelude — \"Lord, I Lift Your Name on High\" | Josh Hayag, Praise Team (8:00, 10:00 DR); Risë' Barker (10:00 YR)\n* Welcome, Gather, Grow, and Go | Rev. Jane Bradford (8:00); Sharon Mouri (10:00 DR); Jane Reuber (10:00 YR)\n* Breakthrough Prayer\n* †Opening Song — \"Blessed Be Your Name\"\n* †Call to Worship\n  When the world is loud and our hearts are restless, God calls us to be still and come near.\n  **We come as God's children, and the door is open to us.**\n  God knows what we need even before we ask.\n  **So we will quiet our hearts, turn to our Father, and pray.**\n* †The Peace\n* Dedication of Memorial and Endowment Gifts\n* Prayers and the Lord's Prayer | Rev. Jane Bradford\n* Anthem — \"Goodness of God\"\n* †Scripture — Matthew 6:6–10 | Kristin Rindt/Hannah (8:00); Mike Warren (10:00 DR); Dawn Russell (10:00 YR)\n* Sermon — \"Teach Us How to Pray: Turn Your Mic On\" | Rev. TK Lee\n* The Sacrament of Holy Communion\n* Offering and †Doxology #95\n* †Closing Song — \"You are Good\"\n* †Benediction\n* †Postlude\n\n_New visitors are invited to see an usher after the service. We have a gift for you!_",
-      "serviceInfo": "• 8:00 AM — Sunday Worship\n• 10:00 AM — Sunday Worship (Dining Room & Youth Room)\n• 11:30 AM — \"Opposite of Jericho\" Prayer Walk every Sunday (Door #2)\n\nChurch Office: info@christumc.cc · (815) 399-5910\nWebsite: www.christumc.cc",
+      "serviceInfo": "• 10:00 AM — Sunday Worship (Sanctuary, Door #2)\n• 11:30 AM — \"Opposite of Jericho\" Prayer Walk every Sunday (Door #2)\n\nChurch Office: info@christumc.cc · (815) 399-5910\nWebsite: www.christumc.cc",
       "summary": "1. Stepping Away from the Noise (v. 6)\n   When the world is loud and our hearts feel scattered, Jesus invites us into the secret place—not to perform for others, but to meet our Father face to face.\n\n2. Turning Your Mic On in Honest Relationship (vv. 7–8)\n   Prayer is not impressing God with polished words; our Father already knows what we need before we ask. Turning our mic on means speaking and listening with an open, unguarded heart.\n\n3. Aligning Our Hearts with God's Kingdom (vv. 9–10)\n   \"Our Father in heaven, hallowed be your name. Your kingdom come. Your will be done, on earth as it is in heaven.\"",
       "questions": "1. What \"noise\" or distractions tend to keep your spiritual mic muted during a busy week?\n\n2. Where is your \"inner room\"—the time and place where you can quiet your heart and speak honestly with God?\n\n3. How does knowing that \"your Father knows what you need before you ask\" change the way you pray today?",
       "hymnLyrics": "# Prelude: \"Lord, I Lift Your Name on High\" | Josh Hayag, Praise Team (8:00, 10:00 DR) · Risë' Barker (10:00 YR)\n\n# †Opening Song: \"Blessed Be Your Name\" | Congregation\n\n# Anthem: \"Goodness of God\" | Special Music\n\n# †Doxology (UMH #95) | Praise God, from Whom All Blessings Flow\nPraise God, from whom all blessings flow;\nPraise him, all creatures here below;\nPraise him above, ye heavenly host;\nPraise Father, Son, and Holy Ghost.\nAmen.\n\n# †Closing Song: \"You Are Good\" | Congregation",
@@ -2537,7 +2571,7 @@ function loadStorage() {
   if (!Array.isArray(store.connectCards)) store.connectCards = [];
   if (!Array.isArray(store.cellRequests)) store.cellRequests = [];
   if (!Array.isArray(store.serviceOptions) || !store.serviceOptions.length) {
-    store.serviceOptions = ["8:00 AM Service", "10:00 AM (Dining Room)", "10:00 AM (Youth Room)", "Online Worship"];
+    store.serviceOptions = ["10:00 AM Sanctuary", "Online Worship"];
   }
   if (!store.specialRecord || typeof store.specialRecord !== "object") store.specialRecord = { ...SPECIAL_DEFAULT };
 
@@ -3162,24 +3196,98 @@ function deleteSelectedServiceOption() {
   }
 }
 
-/* 1. Digital Connect Card Submission */
+/* 1. Digital Connect Card Submission -> Synced directly to Christ UMC Guest Welcome System Google Form */
+const CUMC_WELCOME_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdY-0lpGgcEoe4F5Dz2yXp7mBLsZwED8UEiS2lmRQoriozSlg/formResponse";
+const CUMC_WELCOME_FIELDS = {
+  first: "entry.563815682",
+  last: "entry.1725727239",
+  email: "entry.1154807075",
+  phone: "entry.1854774922",
+  contact: "entry.2030979660",
+  address: "entry.1687137866",
+  visit: "entry.1817723369",
+  interest: "entry.961047980",
+  kids: "entry.1435875209",
+  heard: "entry.1349968761",
+  prayer: "entry.304219223",
+  consent: "entry.1856895984"
+};
+const CUMC_WELCOME_CONSENT = "Yes, Christ UMC may contact me the way I chose above. I can reply STOP at any time. Message and data rates may apply to texts.";
+
+function toggleConnectKidsField(show) {
+  const wrap = document.getElementById("connectKidsWrap");
+  if (wrap) wrap.style.display = show ? "block" : "none";
+}
+
 function submitConnectCard() {
   const service = document.getElementById("connectServiceSelect").value;
-  const status = document.getElementById("connectStatusSelect").value;
-  const name = document.getElementById("input-connectName").value.trim();
+  const visitStatus = document.getElementById("connectStatusSelect").value;
+  const first = document.getElementById("input-connectFirst").value.trim();
+  const last = document.getElementById("input-connectLast").value.trim();
   const email = document.getElementById("input-connectEmail").value.trim();
   const phone = document.getElementById("input-connectPhone").value.trim();
+  const address = document.getElementById("input-connectAddress").value.trim();
+  const kids = (document.getElementById("input-connectKids")?.value || "").trim();
   const notes = document.getElementById("input-connectNotes").value.trim();
-  const interests = [...document.querySelectorAll("#connectInterestsGroup input:checked")].map((c) => c.value).join("; ");
+  const contacts = [...document.querySelectorAll("#connectContactGroup input:checked")].map((c) => c.value);
+  const interestList = [...document.querySelectorAll("#connectInterestsGroup input:checked")].map((c) => c.value);
+  const consentChecked = document.getElementById("input-connectConsent")?.checked;
 
-  if (!name) {
-    alert("Please enter your name.");
-    document.getElementById("input-connectName").focus();
+  if (!first || !last) {
+    alert("Please enter both your first and last name.");
+    document.getElementById(!first ? "input-connectFirst" : "input-connectLast").focus();
+    return;
+  }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    alert("Please enter a valid email address.");
+    document.getElementById("input-connectEmail").focus();
+    return;
+  }
+  if (!contacts.length) {
+    alert("Please choose Email, Text messages, or both.");
+    return;
+  }
+  if (contacts.includes("Text messages") && !phone) {
+    alert("Please add your mobile phone number so we can text you.");
+    document.getElementById("input-connectPhone").focus();
+    return;
+  }
+  if (!consentChecked) {
+    alert("Please check the Permission box so Christ UMC can stay in touch.");
+    document.getElementById("input-connectConsent").focus();
     return;
   }
 
+  const name = `${first} ${last}`;
+  const interests = interestList.join("; ");
   const stamp = nowStamp();
-  const entry = { id: Date.now(), date: store.bulletinDate || stamp.slice(0, 10), service, status, name, email, phone, interests, notes };
+  const btn = document.getElementById("btnSubmitConnectCard");
+  if (btn) { btn.disabled = true; btn.textContent = "Sending..."; }
+
+  // 1) Direct POST to Christ UMC Guest Welcome System Google Form (triggers Sheet + Pastor Caleb welcome + 30-day automation)
+  const formParams = new URLSearchParams();
+  formParams.append(CUMC_WELCOME_FIELDS.first, first);
+  formParams.append(CUMC_WELCOME_FIELDS.last, last);
+  formParams.append(CUMC_WELCOME_FIELDS.email, email);
+  if (phone) formParams.append(CUMC_WELCOME_FIELDS.phone, phone);
+  if (address) formParams.append(CUMC_WELCOME_FIELDS.address, address);
+  if (kids) formParams.append(CUMC_WELCOME_FIELDS.kids, kids);
+  formParams.append(CUMC_WELCOME_FIELDS.heard, `Online Bulletin (${service})`);
+  if (notes) formParams.append(CUMC_WELCOME_FIELDS.prayer, notes);
+  contacts.forEach((c) => formParams.append(CUMC_WELCOME_FIELDS.contact, c));
+  formParams.append(CUMC_WELCOME_FIELDS.visit, visitStatus);
+  formParams.append(CUMC_WELCOME_FIELDS.consent, CUMC_WELCOME_CONSENT);
+  interestList.forEach((item) => formParams.append(CUMC_WELCOME_FIELDS.interest, item));
+
+  fetch(CUMC_WELCOME_FORM_URL, { method: "POST", mode: "no-cors", body: formParams })
+    .catch((err) => console.warn("Welcome form POST warning:", err))
+    .finally(() => {
+      if (btn) { btn.disabled = false; btn.textContent = "Send My Connect Card"; }
+    });
+
+  // 2) Keep local device check-in history & optional bulletin webhook in sync
+  const statusLabel = visitStatus === "First time" ? "First-Time Guest" : (visitStatus === "I've been a few times" ? "Returning Guest" : "Regular Attender / Member");
+  const entry = { id: Date.now(), date: store.bulletinDate || stamp.slice(0, 10), service, status: statusLabel, name, email, phone, interests, notes };
   store.connectCards.unshift(entry);
   saveToStorage("connectCards");
   renderConnectCards();
@@ -3190,19 +3298,30 @@ function submitConnectCard() {
     bulletinDate: store.bulletinDate || "",
     name,
     service,
-    status,
+    status: statusLabel,
     email,
     phone,
     interests,
     notes
   });
 
-  document.getElementById("input-connectName").value = "";
+  document.getElementById("input-connectFirst").value = "";
+  document.getElementById("input-connectLast").value = "";
   document.getElementById("input-connectEmail").value = "";
   document.getElementById("input-connectPhone").value = "";
+  document.getElementById("input-connectAddress").value = "";
+  if (document.getElementById("input-connectKids")) document.getElementById("input-connectKids").value = "";
   document.getElementById("input-connectNotes").value = "";
+  document.getElementById("input-connectConsent").checked = false;
   document.querySelectorAll("#connectInterestsGroup input:checked").forEach((c) => { c.checked = false; });
-  alert("Thank you for connecting with Christ UMC! Your Connect Card has been submitted.");
+  toggleConnectKidsField(false);
+
+  const banner = document.getElementById("connectSuccessBanner");
+  if (banner) {
+    banner.innerHTML = `<strong>Thank you, ${escapeHtml(first)}!</strong> Your Connect Card was sent straight to Christ UMC's Welcome System. Watch for a hello from Pastor Caleb tomorrow morning!`;
+    banner.style.display = "block";
+    banner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
 }
 
 function renderConnectCards() {
@@ -4081,7 +4200,7 @@ function getHouseholdProfile() {
     primaryName: "",
     primaryAge: "Adult",
     status: "Member",
-    usualService: (store.serviceOptions && store.serviceOptions[0]) || "8:00 AM Service",
+    usualService: (store.serviceOptions && store.serviceOptions[0]) || "10:00 AM Sanctuary",
     familyMembers: [],
     email: "",
     phone: "",
@@ -4127,7 +4246,7 @@ function renderHomeCheckIn() {
   const prettyDate = formatEnglishDate(bDate, false) || bDate;
   const profile = getHouseholdProfile();
   const existing = profile.primaryName ? getTodayCheckInRecord(bDate, profile.deviceId) : null;
-  const services = (store.serviceOptions && store.serviceOptions.length) ? store.serviceOptions : ["8:00 AM Service", "10:00 AM (Dining Room)", "10:00 AM (Youth Room)", "Online Worship"];
+  const services = (store.serviceOptions && store.serviceOptions.length) ? store.serviceOptions : ["10:00 AM Sanctuary", "Online Worship"];
 
   if (!ciSelectedService || !services.includes(ciSelectedService)) {
     ciSelectedService = (existing && existing.service) || profile.usualService || services[0];
@@ -4563,7 +4682,7 @@ function refreshAdminAttendance(skipRemoteFetch) {
   let total = 0, members = 0, guests = 0, appCnt = 0, paperCnt = 0;
   let sumAdults = 0, sumYA = 0, sumYouth = 0, sumChildren = 0;
   const svcCounts = {};
-  const services = (store.serviceOptions && store.serviceOptions.length) ? store.serviceOptions : ["8:00 AM Service", "10:00 AM (Dining Room)", "10:00 AM (Youth Room)", "Online Worship"];
+  const services = (store.serviceOptions && store.serviceOptions.length) ? store.serviceOptions : ["10:00 AM Sanctuary", "Online Worship"];
   services.forEach((s) => { svcCounts[s] = 0; });
 
   const checkedInNamesLower = new Set();
@@ -4724,7 +4843,7 @@ function recordPaperSingle(dStr, service, status, name, count, saveToRoster, age
 
 function quickTapRosterMember(rosterEntry) {
   const dStr = document.getElementById("admAttDate").value || store.bulletinDate;
-  const service = document.getElementById("admPaperService").value || "8:00 AM Service";
+  const service = document.getElementById("admPaperService").value || "10:00 AM Sanctuary";
   const ageGroup = (document.getElementById("admPaperAge") && document.getElementById("admPaperAge").value) || "Adult";
   const parsed = parsePaperLine(rosterEntry);
   if (!parsed) return;
@@ -4734,7 +4853,7 @@ function quickTapRosterMember(rosterEntry) {
 
 function submitPaperAttendance() {
   const dStr = document.getElementById("admAttDate").value || store.bulletinDate;
-  const service = document.getElementById("admPaperService").value || "8:00 AM Service";
+  const service = document.getElementById("admPaperService").value || "10:00 AM Sanctuary";
   const status = document.getElementById("admPaperStatus").value || "Member";
   const ageGroup = (document.getElementById("admPaperAge") && document.getElementById("admPaperAge").value) || "Adult";
   const saveRoster = document.getElementById("admPaperSaveRoster").checked;

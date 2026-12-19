@@ -1,5 +1,15 @@
 # WORKLOG — Christ UMC Digital Bulletin
 
+## 2026-12-19 (2차 — 10:00 AM Sanctuary 단일 예배 전환 & 방문자 자동화 Connect Card 직결)
+- **사용한 도구**: Antigravity (Node syntax check, Aside mobile 390px QA, Git/GitHub)
+- **바꾼 내용**:
+  - `docs/index.html` 예배 시간·장소를 **`10:00 AM Sanctuary (Door #2)`** 단일 예배로 통일(`serviceInfo` 및 `serviceOptions`: `["10:00 AM Sanctuary", "Online Worship"]`, 기존 8:00 AM·Dining Room·Youth Room 제거)하고 `deploymentTimestamp`를 갱신해 기존 기기 캐시 자동 업데이트 적용
+  - 온라인 주보의 **Digital Connect Card** UI와 `submitConnectCard()`를 **Christ UMC 방문자 자동화 시스템(Google Form)**과 1:1 직결(First/Last Name, Email, Phone, Mailing Address, Contact 선호, First-time 여부, 7개 사역 관심사 + Kids 이름·나이, 기도제목, Permission 동의 체크박스 모두 매핑 + `heard`에 `Online Bulletin (10:00 AM Sanctuary)` 자동 태깅)
+  - Connect Card 상단에 Pastor Caleb 환영 영상(`I'm New` 페이지) 바로가기 안내 추가
+- **다음 할 일**:
+  - 주보에서 본인 이메일로 Connect Card 1회 테스트 제출해 방문자 시트 기록 및 Pastor Caleb 다음날 아침 환영 이메일 정상 발송 확인
+  - `christumc/index.html`에서도 8:00 AM 표기 제거 여부 확인
+
 ## 2026-12-19
 - **사용한 도구**: Antigravity (Playwright headless mobile Chrome 테스트, Node/Python 검증, Git/GitHub CLI)
 - **바꾼 내용**:
