@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-pwa-build="20261124-cumc-2" data-skin="a" data-bulletin-release="1795610000000" lang="en" data-bulletin-starting="home">
+<html data-pwa-build="20261219-cumc-3" data-skin="a" data-bulletin-release="1797700000000" lang="en" data-bulletin-starting="home">
 <head>
 <meta charset="UTF-8">
 <script id="legacy-polyfills">(function(){var E=window.Element&&Element.prototype;if(E&&!E.replaceChildren){var f=function(){while(this.firstChild)this.removeChild(this.firstChild);this.append.apply(this,arguments)};E.replaceChildren=f;if(window.DocumentFragment)DocumentFragment.prototype.replaceChildren=f;}if(window.NodeList&&!NodeList.prototype.forEach)NodeList.prototype.forEach=Array.prototype.forEach;})();</script>
@@ -898,7 +898,7 @@ html[data-skin="a"] .checkin-card { background: linear-gradient(180deg, #FFFDF9 
       <button class="font-btn" onclick="adjustTextSize(-0.1)" title="Smaller text">A-</button>
     </div>
     <div class="logo-box" id="headerLogoBox">
-      <img id="mainAppLogo" src="" alt="Christ United Methodist Church" onerror="handleLogoError()" style="display:none;">
+      <img id="mainAppLogo" src="" alt="Christ United Methodist Church" onerror="if(window.handleLogoError)handleLogoError()" style="display:none;">
       <div id="logoFallback" class="logo-placeholder">
         <span id="logoFallbackName">Christ UMC</span>
         <span id="logoFallbackSub">Gather · Grow · Go</span>
@@ -1089,7 +1089,7 @@ html[data-skin="a"] .checkin-card { background: linear-gradient(180deg, #FFFDF9 
             Automatically emails a full Sunday summary (Total, Services, Adults / Young Adults / Youth / Children, and 1st-Time Guests) every Sunday after worship via Google Sheets!
           </p>
           <label style="font-size:11.5px; font-weight:700; color:var(--ink); display:block; margin-bottom:4px;">Recipient Email(s) (Comma-separated)</label>
-          <input type="text" id="input-reportEmail" class="form-input-box" style="padding:9px 11px; font-size:13px; margin-bottom:8px;" placeholder="beatuifulchina2010@gmail.com, info@christumc.cc" oninput="saveData('reportEmail', this.value)">
+          <input type="text" id="input-reportEmail" class="form-input-box" style="padding:9px 11px; font-size:13px; margin-bottom:8px;" placeholder="pastor@christumc.cc, info@christumc.cc" oninput="saveData('reportEmail', this.value)">
           <label style="font-size:11.5px; font-weight:700; color:var(--ink); display:block; margin-bottom:4px;">Auto-Send Every Sunday At</label>
           <select id="input-reportHour" class="form-select" style="padding:9px 11px; font-size:12.5px; margin-bottom:9px;" onchange="saveData('reportHour', this.value)">
             <option value="12">Sundays at 12:00 – 1:00 PM (After Morning Services)</option>
@@ -1154,18 +1154,21 @@ html[data-skin="a"] .checkin-card { background: linear-gradient(180deg, #FFFDF9 
         <p class="admin-hint">Paste your Google Apps Script <code>/exec</code> Web App URL below so Attendance, Connect Cards, Prayer Requests, and RSVPs automatically save to your church Google Sheet and trigger instant email alerts.</p>
         <label class="form-label">Google Apps Script Web App URL (<code>/exec</code>)</label>
         <input type="text" id="input-globalWebhook" class="admin-box" placeholder="https://script.google.com/macros/s/.../exec" oninput="syncWebhookInput(this.value)">
-        <button type="button" onclick="resetWebhookURL()" class="btn-danger" style="width:100%; margin-bottom:14px;">Clear Cached Sheet URL on This Device</button>
+        <button type="button" onclick="resetWebhookURL()" class="btn-danger" style="width:100%; margin-bottom:12px;">Clear Cached Sheet URL on This Device</button>
+        <label class="form-label">Private Sheet Admin Key (6+ characters · saved only on this device)</label>
+        <input type="password" id="input-sheetAdminKey" class="admin-box" autocomplete="off" placeholder="Create a private key (never published)" oninput="saveSheetAdminKey(this.value)">
+        <p class="admin-hint">Protects attendance contact info, paper-sheet edits, and email settings. The first key you sync becomes the church's key in Google Sheets. Use the same key on any other admin device.</p>
 
         <div style="background:#FFFFFF; border:1px solid #BFDBFE; border-radius:14px; padding:13px;">
           <div style="font-size:13.5px; font-weight:800; color:#1E1F4B; margin-bottom:6px;">
             <i class="fa-solid fa-paper-plane" style="color:#2563EB;"></i> Instant Welcoming &amp; Prayer Email Routing
           </div>
           <p class="admin-hint" style="margin-bottom:10px;">
-            Automatically routes new Connect Cards, 1st-Time Guests, Prayer Requests, and Care RSVPs to the right pastors/teams, and sends an instant Welcome Email to new visitors!
+            Automatically routes new Connect Cards, 1st-Time Guests, Prayer Requests, and Care RSVPs to the right pastors/teams, and sends an instant Welcome Email to new visitors! Leave an email box blank to use the Google account that owns the Sheet. (Email addresses are stored privately in Google Sheets, never in the public bulletin.)
           </p>
 
           <label class="form-label">Welcoming &amp; Connect Card Alert Email(s) (Pastors / Welcome Team)</label>
-          <input type="text" id="input-welcomeAlertEmails" class="admin-box" placeholder="beatuifulchina2010@gmail.com, welcome@christumc.cc" oninput="saveData('welcomeAlertEmails', this.value)">
+          <input type="text" id="input-welcomeAlertEmails" class="admin-box" placeholder="pastor@christumc.cc, welcome@christumc.cc" oninput="saveData('welcomeAlertEmails', this.value)">
 
           <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700; color:var(--ink); margin:4px 0 10px; cursor:pointer;">
             <input type="checkbox" id="input-autoWelcomeGuest" checked style="width:17px; height:17px;" onchange="saveData('autoWelcomeGuest', this.checked)">
@@ -1181,7 +1184,7 @@ html[data-skin="a"] .checkin-card { background: linear-gradient(180deg, #FFFDF9 
           <hr style="border:none; border-top:1px solid #E2E8F0; margin:12px 0;">
 
           <label class="form-label">Pastors' Prayer &amp; Care Email(s) (Receives ALL Prayers, incl. Confidential)</label>
-          <input type="text" id="input-pastorPrayerEmails" class="admin-box" placeholder="beatuifulchina2010@gmail.com" oninput="saveData('pastorPrayerEmails', this.value)">
+          <input type="text" id="input-pastorPrayerEmails" class="admin-box" placeholder="pastor@christumc.cc" oninput="saveData('pastorPrayerEmails', this.value)">
 
           <label class="form-label">Prayer Team Email(s) (Optional — Never receives "Confidential — Pastors Only")</label>
           <input type="text" id="input-prayerTeamEmails" class="admin-box" placeholder="prayerteam@christumc.cc (leave blank if pastors only)" oninput="saveData('prayerTeamEmails', this.value)">
@@ -1813,14 +1816,14 @@ let currentViewerIdx = 0;
 let isHistoryView = false;
 
 const store = /*STORE_START*/{
-  "deploymentTimestamp": 1795610000000,
-  "reportEmail": "beatuifulchina2010@gmail.com",
+  "deploymentTimestamp": 1797700000000,
+  "reportEmail": "",
   "reportHour": "13",
-  "welcomeAlertEmails": "beatuifulchina2010@gmail.com",
+  "welcomeAlertEmails": "",
   "autoWelcomeGuest": true,
   "welcomeEmailSubject": "Welcome to Christ United Methodist Church!",
   "welcomeEmailBody": "Thank you so much for worshiping with us at Christ United Methodist Church! It was truly a blessing to have you with us.\n\nAt Christ UMC, our mission is simple: Gather · Grow · Go. Whether you are exploring faith, looking for a church home, or new to the Rockford area, there is a place for you and your family here.\n\nIf you have any questions or would enjoy grabbing a cup of coffee with one of our pastors, simply reply to this email or reach our church office at (815) 399-5910.\n\nGrace and peace,\nPastoral Team · Christ United Methodist Church\nwww.christumc.cc",
-  "pastorPrayerEmails": "beatuifulchina2010@gmail.com",
+  "pastorPrayerEmails": "",
   "prayerTeamEmails": "",
   "churchName": "Christ United Methodist Church",
   "churchMotto": "Gather · Grow · Go",
@@ -2414,6 +2417,12 @@ function compactStoreForDeployment(src) {
     }
     return { ...h, sermonBanner: bannerRef, musicSheets: (h.musicSheets || []).map(ref) };
   });
+  // Keep private routing emails out of the public bulletin file (they live in Google Sheets Script Properties)
+  out.reportEmail = "";
+  out.welcomeAlertEmails = "";
+  out.pastorPrayerEmails = "";
+  out.prayerTeamEmails = "";
+  delete out.sheetAdminKey;
   out.imagePool = pool;
   return out;
 }
@@ -2502,8 +2511,7 @@ function loadStorage() {
       "badgeEnabled", "serviceOptions", "churchName", "churchMotto", "homepageLink", "givingLink",
       "givingSubtext", "youtubeLink", "pdfLink", "ccliNumber", "adminPassword", "specialRecord",
       "uiSkin", "seasonMode", "seasonTagline", "seasonTaglineMode", "logoData", "sermonBanner",
-      "globalWebhook", "reportEmail", "reportHour", "welcomeAlertEmails", "autoWelcomeGuest",
-      "welcomeEmailSubject", "welcomeEmailBody", "pastorPrayerEmails", "prayerTeamEmails"
+      "globalWebhook"
     ];
     expiredAdminKeys.forEach((k) => bulletinStorage.removeItem("cumc_" + k));
     bulletinStorage.setItem("cumc_deploymentTimestamp", String(currentFileTimestamp));
@@ -2630,6 +2638,25 @@ function resetWebhookURL() {
     alert("Cached URL cleared.");
   }
 }
+
+/* Date helpers (always LOCAL time — never UTC toISOString) */
+function localDateStr(d) {
+  const n = d || new Date(), p = (v) => String(v).padStart(2, "0");
+  return `${n.getFullYear()}-${p(n.getMonth() + 1)}-${p(n.getDate())}`;
+}
+// Attendance is recorded on the actual day people worship (e.g., Sunday or Christmas Eve), not the bulletin's date
+function attendanceDate() { return localDateStr(new Date()); }
+function recentSundayStr() {
+  const d = new Date();
+  d.setDate(d.getDate() - d.getDay());
+  return localDateStr(d);
+}
+// Safely pass any text (e.g., O'Brien) into an inline onclick handler
+function jsArg(v) { return escapeHtml(JSON.stringify(String(v ?? ""))); }
+
+/* Private admin key for protected Google Sheets actions (stored on this device only, never published) */
+function getSheetAdminKey() { return bulletinStorage.getItem("cumc_sheetAdminKey") || ""; }
+function saveSheetAdminKey(v) { bulletinStorage.setItem("cumc_sheetAdminKey", String(v || "").trim()); }
 
 function nowStamp() {
   const n = new Date(), p = (v) => String(v).padStart(2, "0");
@@ -2848,14 +2875,15 @@ function initValues() {
   setVal("input-questions", store.questions);
   setVal("input-seasonMode", store.seasonMode || "auto");
   setVal("input-seasonTagline", store.seasonTagline || "");
-  setVal("input-reportEmail", store.reportEmail || "beatuifulchina2010@gmail.com");
+  setVal("input-reportEmail", store.reportEmail || "");
+  setVal("input-sheetAdminKey", getSheetAdminKey());
   setVal("input-reportHour", store.reportHour || "13");
-  setVal("input-welcomeAlertEmails", store.welcomeAlertEmails ?? "beatuifulchina2010@gmail.com");
+  setVal("input-welcomeAlertEmails", store.welcomeAlertEmails || "");
   const awChk = document.getElementById("input-autoWelcomeGuest");
   if (awChk) awChk.checked = store.autoWelcomeGuest !== false && store.autoWelcomeGuest !== "false";
   setVal("input-welcomeEmailSubject", store.welcomeEmailSubject || "Welcome to Christ United Methodist Church!");
   setVal("input-welcomeEmailBody", store.welcomeEmailBody || "");
-  setVal("input-pastorPrayerEmails", store.pastorPrayerEmails ?? "beatuifulchina2010@gmail.com");
+  setVal("input-pastorPrayerEmails", store.pastorPrayerEmails || "");
   setVal("input-prayerTeamEmails", store.prayerTeamEmails || "");
 
   updateViews();
@@ -3001,7 +3029,8 @@ function renderInstallBanner() {
   if (nativeBtn) nativeBtn.style.display = deferredInstallPrompt ? "block" : "none";
   if (!banner) return;
   const dismissed = bulletinStorage.getItem("cumc_installBannerDismissed") === "1";
-  if (standalone || dismissed || isHistoryView) {
+  const desktopOnly = detectMobilePlatform() === "other" && !deferredInstallPrompt;
+  if (standalone || dismissed || isHistoryView || desktopOnly) {
     banner.style.display = "none";
     return;
   }
@@ -3165,12 +3194,7 @@ function submitConnectCard() {
     email,
     phone,
     interests,
-    notes,
-    churchName: store.churchName || "Christ United Methodist Church",
-    welcomeAlertEmails: store.welcomeAlertEmails || "",
-    autoWelcomeGuest: (store.autoWelcomeGuest !== false && store.autoWelcomeGuest !== "false") ? "1" : "0",
-    welcomeEmailSubject: store.welcomeEmailSubject || "",
-    welcomeEmailBody: store.welcomeEmailBody || ""
+    notes
   });
 
   document.getElementById("input-connectName").value = "";
@@ -3231,10 +3255,7 @@ function saveConfession() {
     prayer,
     grace,
     biblePassage: store.bibleHeading || "",
-    sermonTitle: store.sermonTitle || "",
-    churchName: store.churchName || "Christ United Methodist Church",
-    pastorPrayerEmails: store.pastorPrayerEmails || "",
-    prayerTeamEmails: store.prayerTeamEmails || ""
+    sermonTitle: store.sermonTitle || ""
   });
 
   document.getElementById("input-myPrayer").value = "";
@@ -3297,10 +3318,7 @@ function submitCellRequest() {
     author,
     contact,
     schedule: scheduleStr,
-    text,
-    churchName: store.churchName || "Christ United Methodist Church",
-    welcomeAlertEmails: store.welcomeAlertEmails || "",
-    pastorPrayerEmails: store.pastorPrayerEmails || ""
+    text
   });
 
   document.getElementById("input-cellRequestAuthor").value = "";
@@ -4105,7 +4123,7 @@ function getTodayCheckInRecord(bDate, deviceId) {
 function renderHomeCheckIn() {
   const box = document.getElementById("homeCheckInCard");
   if (!box) return;
-  const bDate = store.bulletinDate || new Date().toISOString().slice(0, 10);
+  const bDate = attendanceDate();
   const prettyDate = formatEnglishDate(bDate, false) || bDate;
   const profile = getHouseholdProfile();
   const existing = profile.primaryName ? getTodayCheckInRecord(bDate, profile.deviceId) : null;
@@ -4161,8 +4179,8 @@ function renderHomeCheckIn() {
 
       <label class="ci-sec-label">I am a...</label>
       <div class="ci-pills" id="ci-statusPills">
-        ${["Member", "Regular Attender", "First-Time Guest"].map((st) => `
-          <button type="button" class="ci-pill ${curStatus === st ? "on" : ""}" onclick="selectProfileStatus('${st}')">${st === "Regular Attender" ? "Regular" : st}</button>
+        ${["Member", "Regular Attender", "First-Time Guest", "Returning Guest"].map((st) => `
+          <button type="button" class="ci-pill ${curStatus === st ? "on" : ""}" onclick="selectProfileStatus('${st}')">${st === "Regular Attender" ? "Regular" : st === "First-Time Guest" ? "1st-Time Guest" : st === "Returning Guest" ? "Returning" : st}</button>
         `).join("")}
       </div>
 
@@ -4224,7 +4242,7 @@ function renderHomeCheckIn() {
 
     <div class="ci-pills">
       ${services.map((s) => `
-        <button type="button" class="ci-pill ${ciSelectedService === s ? "on" : ""}" onclick="ciSelectedService='${escapeHtml(s).replace(/'/g, "\\'")}'; renderHomeCheckIn();">${escapeHtml(s.replace(" Service", ""))}</button>
+        <button type="button" class="ci-pill ${ciSelectedService === s ? "on" : ""}" onclick="ciSelectedService=${jsArg(s)}; renderHomeCheckIn();">${escapeHtml(s.replace(" Service", ""))}</button>
       `).join("")}
     </div>
 
@@ -4326,7 +4344,7 @@ function openProfileEditor() {
 
 function openEditTodayCheckIn() {
   const profile = getHouseholdProfile();
-  const bDate = store.bulletinDate || new Date().toISOString().slice(0, 10);
+  const bDate = attendanceDate();
   const existing = getTodayCheckInRecord(bDate, profile.deviceId);
   if (existing) {
     ciSelectedService = existing.service;
@@ -4382,7 +4400,12 @@ function saveProfileAndCheckIn() {
 function performOneTapCheckIn() {
   const p = getHouseholdProfile();
   if (!p.primaryName) return;
-  const bDate = store.bulletinDate || new Date().toISOString().slice(0, 10);
+  const bDate = attendanceDate();
+  // A First-Time Guest is only "first-time" on their first visit — afterwards they count as a Returning Guest
+  if (p.status === "First-Time Guest") {
+    if (!p.firstVisitDate) p.firstVisitDate = bDate;
+    else if (p.firstVisitDate !== bDate) p.status = "Returning Guest";
+  }
   const allPeople = getHouseholdPeople(p);
   const presentNames = Array.isArray(ciSelectedNames) && ciSelectedNames.length ? ciSelectedNames : [p.primaryName];
   const presentPeople = allPeople.filter((x) => presentNames.includes(x.name));
@@ -4448,12 +4471,7 @@ function performOneTapCheckIn() {
     email: entry.email,
     phone: entry.phone,
     address: entry.address,
-    saveRoster: p.status !== "First-Time Guest" ? "1" : "0",
-    churchName: store.churchName || "Christ United Methodist Church",
-    welcomeAlertEmails: store.welcomeAlertEmails || "",
-    autoWelcomeGuest: (store.autoWelcomeGuest !== false && store.autoWelcomeGuest !== "false") ? "1" : "0",
-    welcomeEmailSubject: store.welcomeEmailSubject || "",
-    welcomeEmailBody: store.welcomeEmailBody || ""
+    saveRoster: p.status !== "First-Time Guest" ? "1" : "0"
   });
 
   ciEditingToday = false;
@@ -4494,9 +4512,10 @@ function getMergedAttendanceForDate(dateStr) {
 
 async function syncAttendanceFromSheet() {
   const dateInput = document.getElementById("admAttDate");
-  const dStr = (dateInput && dateInput.value) || store.bulletinDate || new Date().toISOString().slice(0, 10);
+  const dStr = (dateInput && dateInput.value) || recentSundayStr();
   const url = (store.globalWebhook || "").trim();
   const note = document.getElementById("admAttSyncNote");
+  const adminKey = getSheetAdminKey();
   if (!url) {
     if (note) note.textContent = "Showing check-ins stored on this device. Connect Google Sheets below to sync across all congregation phones!";
     refreshAdminAttendance(true);
@@ -4505,9 +4524,12 @@ async function syncAttendanceFromSheet() {
   if (note) note.textContent = "Syncing live attendance from Google Sheets...";
   try {
     const sep = url.includes("?") ? "&" : "?";
-    const res = await fetch(`${url}${sep}action=stats&date=${encodeURIComponent(dStr)}&_t=${Date.now()}`);
+    const res = await fetch(`${url}${sep}action=stats&date=${encodeURIComponent(dStr)}&key=${encodeURIComponent(adminKey)}&_t=${Date.now()}`);
     const data = await res.json();
-    if (data && data.status === "SUCCESS") {
+    if (data && data.status === "UNAUTHORIZED") {
+      if (note) note.textContent = "🔒 Enter the Private Sheet Admin Key (blue Google Sheets box below) to view cloud attendance. Showing this device only.";
+    } else if (data && data.status === "SUCCESS") {
+      if (data.config && typeof data.config === "object") fillAutomationFieldsFromServer(data.config);
       remoteAttendanceCache[dStr] = Array.isArray(data.records) ? data.records : [];
       if (Array.isArray(data.roster) && data.roster.length) addNamesToLocalRoster(data.roster);
       if (data.headcounts && typeof data.headcounts === "object") {
@@ -4526,7 +4548,8 @@ async function syncAttendanceFromSheet() {
 function refreshAdminAttendance(skipRemoteFetch) {
   const dateInput = document.getElementById("admAttDate");
   if (!dateInput) return;
-  if (!dateInput.value) dateInput.value = store.bulletinDate || new Date().toISOString().slice(0, 10);
+  const hasTodayLocal = readLocalAttendanceLog().some((x) => x.bulletinDate === attendanceDate());
+  if (!dateInput.value) dateInput.value = hasTodayLocal ? attendanceDate() : recentSundayStr();
   const dStr = dateInput.value;
 
   if (!skipRemoteFetch && (store.globalWebhook || "").trim() && !remoteAttendanceCache[dStr]) {
@@ -4608,7 +4631,7 @@ function refreshAdminAttendance(skipRemoteFetch) {
     rosterBox.innerHTML = roster.map((entry) => {
       const baseName = entry.replace(/\s*\(\d+\)\s*$/, "").trim();
       const already = checkedInNamesLower.has(baseName.toLowerCase());
-      return `<button type="button" class="adm-roster-chip ${already ? "done" : ""}" ${already ? "disabled" : ""} onclick="quickTapRosterMember('${escapeHtml(entry).replace(/'/g, "\\'")}')">
+      return `<button type="button" class="adm-roster-chip ${already ? "done" : ""}" ${already ? "disabled" : ""} onclick="quickTapRosterMember(${jsArg(entry)})">
         ${already ? "✓ " : "+ "}${escapeHtml(entry)}
       </button>`;
     }).join("");
@@ -4629,7 +4652,7 @@ function refreshAdminAttendance(skipRemoteFetch) {
           ${isGuest ? "🌟 <b>1ST-TIME GUEST</b> · " : ""}${escapeHtml(r.service)} · ${escapeHtml(r.source || "App")}
         </div>
         <div class="row-content"><b>${escapeHtml(r.attendees || r.primaryName)}</b> (${r.count || 1}) · <span style="color:var(--mute);">${escapeHtml(r.status)}</span>${contactLine ? "\nContact: " + escapeHtml(contactLine) : ""}</div>
-        <button type="button" onclick="deleteAttendanceEntry('${escapeHtml(r.checkInId).replace(/'/g, "\\'")}')" class="delete-btn" style="display:inline-flex; width:24px; height:24px; font-size:12px;">&times;</button>
+        <button type="button" onclick="deleteAttendanceEntry(${jsArg(r.checkInId)})" class="delete-btn" style="display:inline-flex; width:24px; height:24px; font-size:12px;">&times;</button>
       </div>
     `;
   }).join("") : '<p style="text-align:center; padding:12px; color:var(--mute); font-size:12.5px;">No check-ins recorded for this date yet.</p>';
@@ -4694,7 +4717,8 @@ function recordPaperSingle(dStr, service, status, name, count, saveToRoster, age
     children: String(children),
     status,
     source: "Paper",
-    saveRoster: (saveToRoster && status !== "First-Time Guest") ? "1" : "0"
+    saveRoster: (saveToRoster && status !== "First-Time Guest") ? "1" : "0",
+    adminKey: getSheetAdminKey()
   });
 }
 
@@ -4725,6 +4749,25 @@ function submitPaperAttendance() {
   refreshAdminAttendance(true);
 }
 
+function fillAutomationFieldsFromServer(cfg) {
+  const map = {
+    welcomeAlertEmails: "input-welcomeAlertEmails",
+    pastorPrayerEmails: "input-pastorPrayerEmails",
+    prayerTeamEmails: "input-prayerTeamEmails",
+    welcomeEmailSubject: "input-welcomeEmailSubject",
+    welcomeEmailBody: "input-welcomeEmailBody",
+    reportEmail: "input-reportEmail"
+  };
+  Object.keys(map).forEach((k) => {
+    const el = document.getElementById(map[k]);
+    if (cfg[k] && el && !String(el.value || "").trim()) {
+      el.value = cfg[k];
+      store[k] = cfg[k];
+      saveToStorage(k);
+    }
+  });
+}
+
 async function saveEmailAutomationConfig() {
   const url = (store.globalWebhook || "").trim();
   store.welcomeAlertEmails = (document.getElementById("input-welcomeAlertEmails").value || "").trim();
@@ -4738,8 +4781,13 @@ async function saveEmailAutomationConfig() {
     alert("Email routing saved! Paste your Google Sheets Web App URL right above and click this button again to sync with Google Sheets.");
     return;
   }
+  if (getSheetAdminKey().length < 6) {
+    alert("Please create a Private Sheet Admin Key (6+ characters) in the box above first. It protects your email settings and attendance data.");
+    return;
+  }
   await sendToGoogleSheet({
     type: "automation_config",
+    adminKey: getSheetAdminKey(),
     churchName: store.churchName || "Christ United Methodist Church",
     welcomeAlertEmails: store.welcomeAlertEmails,
     autoWelcomeGuest: store.autoWelcomeGuest ? "1" : "0",
@@ -4763,27 +4811,31 @@ async function saveWeeklyEmailSchedule() {
     alert("Saved! Once you paste your Google Sheets Web App URL below, click this button once more to activate Google's automatic Sunday email timer.");
     return;
   }
-  if (hour !== "off" && !emails) {
-    alert("Please enter at least one recipient email address.");
+  if (getSheetAdminKey().length < 6) {
+    alert("Please create a Private Sheet Admin Key (6+ characters) in the blue Google Sheets box first.");
     return;
   }
-  await sendToGoogleSheet({ type: "email_config", emails, hour, churchName: store.churchName || "Christ UMC" });
+  await sendToGoogleSheet({ type: "email_config", adminKey: getSheetAdminKey(), emails, hour, churchName: store.churchName || "Christ UMC" });
+  const who = emails || "the Google account that owns the Sheet";
   alert(hour === "off"
     ? "Automatic weekly Sunday email has been turned off."
-    : `Scheduled! Google Sheets will automatically email the Sunday Attendance Report to ${emails} every Sunday around ${hour > 12 ? (hour - 12) + ":00 PM" : hour + ":00 PM"}.`);
+    : `Scheduled! Google Sheets will automatically email the Sunday Attendance Report to ${who} every Sunday around ${hour > 12 ? (hour - 12) + ":00 PM" : hour + ":00 PM"}.`);
 }
 
 async function sendAttendanceReportNow() {
   const url = (store.globalWebhook || "").trim();
   const emails = (document.getElementById("input-reportEmail").value || "").trim();
   const dStr = document.getElementById("admAttDate").value || store.bulletinDate;
-  if (!emails) { alert("Please enter a recipient email address first."); return; }
   if (!url) {
     alert("Please connect your Google Sheets Web App URL in the blue box below first so Google can send the email.");
     return;
   }
-  await sendToGoogleSheet({ type: "send_report_now", emails, bulletinDate: dStr, churchName: store.churchName || "Christ UMC" });
-  alert(`Attendance summary email for ${dStr} has been sent to ${emails}! Check your inbox in a few seconds.`);
+  if (getSheetAdminKey().length < 6) {
+    alert("Please create a Private Sheet Admin Key (6+ characters) in the blue Google Sheets box first.");
+    return;
+  }
+  await sendToGoogleSheet({ type: "send_report_now", adminKey: getSheetAdminKey(), emails, bulletinDate: dStr, churchName: store.churchName || "Christ UMC" });
+  alert(`Attendance summary email for ${dStr} has been sent to ${emails || "the Sheet owner's Google email"}! Check your inbox in a few seconds.`);
 }
 
 function saveUsherHeadcounts() {
@@ -4799,7 +4851,8 @@ function saveUsherHeadcounts() {
     type: "headcount",
     date: nowStamp(),
     bulletinDate: dStr,
-    headcountsJson: JSON.stringify(all[dStr])
+    headcountsJson: JSON.stringify(all[dStr]),
+    adminKey: getSheetAdminKey()
   });
   refreshAdminAttendance(true);
   alert("Usher headcounts saved!");
@@ -4813,7 +4866,7 @@ function deleteAttendanceEntry(checkInId) {
   }
   const list = readLocalAttendanceLog().filter((x) => x.checkInId !== checkInId);
   writeLocalAttendanceLog(list);
-  sendToGoogleSheet({ type: "attendance", action: "delete", checkInId, bulletinDate: dStr });
+  sendToGoogleSheet({ type: "attendance", action: "delete", checkInId, bulletinDate: dStr, adminKey: getSheetAdminKey() });
   refreshAdminAttendance(true);
   renderHomeCheckIn();
 }

@@ -33,10 +33,10 @@ function doPost(e) {
   var p = (e && e.parameter) ? e.parameter : {};
   if (p.type === 'special') return saveSpecialRecord_(e);
   if (p.type === 'attendance') return saveAttendance_(p);
-  if (p.type === 'headcount') return saveHeadcount_(p);
-  if (p.type === 'email_config') return configureWeeklyEmail_(p);
-  if (p.type === 'automation_config') return configureAutomationSettings_(p);
-  if (p.type === 'send_report_now') return sendReportNow_(p);
+  if (p.type === 'headcount') return checkAdminKey_(p.adminKey) ? saveHeadcount_(p) : unauthorized_();
+  if (p.type === 'email_config') return checkAdminKey_(p.adminKey) ? configureWeeklyEmail_(p) : unauthorized_();
+  if (p.type === 'automation_config') return checkAdminKey_(p.adminKey) ? configureAutomationSettings_(p) : unauthorized_();
+  if (p.type === 'send_report_now') return checkAdminKey_(p.adminKey) ? sendReportNow_(p) : unauthorized_();
 
   var output = ContentService.createTextOutput();
 
@@ -110,6 +110,11 @@ function doPost(e) {
 function doGet(e) {
   var params = (e && e.parameter) ? e.parameter : {};
   if (params.action === 'stats') {
+    if (!checkAdminKey_(params.key)) {
+      return ContentService
+        .createTextOutput(JSON.stringify({ status: 'UNAUTHORIZED' }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
     var targetDate = String(params.date || '').trim();
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var records = readAttendanceRecords_(ss, targetDate);
@@ -126,11 +131,84 @@ function doGet(e) {
     var headcounts = readHeadcountsForDate_(ss, targetDate);
 
     return ContentService
-      .createTextOutput(JSON.stringify({ status: 'SUCCESS', date: targetDate, records: records, roster: roster, headcounts: headcounts }))
+      .createTextOutput(JSON.stringify({ status: 'SUCCESS', date: targetDate, records: records, roster: roster, headcounts: headcounts, config: readAutomationConfig_() }))
       .setMimeType(ContentService.MimeType.JSON);
   }
 
   return ContentService.createTextOutput('Christ UMC Digital Bulletin, Attendance & Auto-Email Engine is active.');
+}
+
+/* ==================== SECURITY & SETTINGS HELPERS ==================== */
+
+/**
+ * Private admin key. The FIRST key synced from the bulletin's Admin screen becomes the church key.
+ * Forgot it? In the Apps Script editor choose resetAdminKey from the function menu and press Run.
+ */
+function checkAdminKey_(key) {
+  key = String(key || '').trim();
+  if (key.length < 6) return false;
+  var props = PropertiesService.getScriptProperties();
+  var saved = props.getProperty('ADMIN_KEY');
+  if (!saved) {
+    props.setProperty('ADMIN_KEY', key);
+    return true;
+  }
+  return saved === key;
+}
+
+function resetAdminKey() {
+  PropertiesService.getScriptProperties().deleteProperty('ADMIN_KEY');
+  Logger.log('Admin key cleared. The next key synced from the bulletin Admin screen will become the new key.');
+}
+
+function unauthorized_() {
+  return ContentService.createTextOutput(JSON.stringify({ status: 'UNAUTHORIZED' })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function ownerEmail_() {
+  try { return Session.getEffectiveUser().getEmail() || ''; } catch (e) { return ''; }
+}
+
+/** Recipients & message text come ONLY from private Script Properties (never from public form posts). */
+function setting_(propKey, fallback) {
+  var saved = PropertiesService.getScriptProperties().getProperty(propKey);
+  if (saved !== null && String(saved).trim() !== '') return String(saved).trim();
+  return fallback || '';
+}
+
+function readAutomationConfig_() {
+  return {
+    welcomeAlertEmails: setting_('WELCOME_ALERT_EMAILS', ''),
+    pastorPrayerEmails: setting_('PASTOR_PRAYER_EMAILS', ''),
+    prayerTeamEmails: setting_('PRAYER_TEAM_EMAILS', ''),
+    welcomeEmailSubject: setting_('WELCOME_EMAIL_SUBJECT', ''),
+    welcomeEmailBody: setting_('WELCOME_EMAIL_BODY', ''),
+    reportEmail: setting_('REPORT_EMAILS', ''),
+    ownerEmail: ownerEmail_()
+  };
+}
+
+/** Simple daily cap so the church Gmail can never be abused as a spam relay. */
+function underDailyCap_(bucket, max) {
+  try {
+    if (MailApp.getRemainingDailyQuota() < 5) return false;
+    var cache = CacheService.getScriptCache();
+    var key = 'cap_' + bucket + '_' + Utilities.formatDate(new Date(), 'GMT', 'yyyyMMdd');
+    var n = parseInt(cache.get(key) || '0', 10) + 1;
+    cache.put(key, String(n), 21600);
+    return n <= max;
+  } catch (e) {
+    return true;
+  }
+}
+
+/** Normalize a Sheets cell (Date object or text) to yyyy-MM-dd so date matching always works. */
+function cellDateStr_(v, tz) {
+  if (v instanceof Date) return Utilities.formatDate(v, tz || 'America/Chicago', 'yyyy-MM-dd');
+  var s = String(v || '').trim();
+  var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s);
+  if (m) return m[3] + '-' + ('0' + m[1]).slice(-2) + '-' + ('0' + m[2]).slice(-2);
+  return s;
 }
 
 function escHtml_(s) {
@@ -139,14 +217,6 @@ function escHtml_(s) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
-}
-
-function resolveSetting_(paramVal, propKey, fallback) {
-  var v = String(paramVal !== undefined && paramVal !== null ? paramVal : '').trim();
-  if (v !== '') return v;
-  var saved = PropertiesService.getScriptProperties().getProperty(propKey);
-  if (saved !== null && String(saved).trim() !== '') return String(saved).trim();
-  return fallback || '';
 }
 
 function mergeEmailLists_(listA, listB) {
@@ -188,12 +258,12 @@ function configureAutomationSettings_(p) {
  * 1. Connect Card: Alert Pastors/Welcoming Team + Auto-Welcome Email to New Guest
  */
 function handleConnectNotifications_(ss, p) {
-  var churchName = resolveSetting_(p.churchName, 'CHURCH_NAME', 'Christ United Methodist Church');
-  var alertEmails = mergeEmailLists_(resolveSetting_(p.welcomeAlertEmails, 'WELCOME_ALERT_EMAILS', ''), '');
+  var churchName = setting_('CHURCH_NAME', 'Christ United Methodist Church');
+  var alertEmails = mergeEmailLists_(setting_('WELCOME_ALERT_EMAILS', ownerEmail_()), '');
   var status = String(p.status || 'Visitor').trim();
   var isGuest = /guest/i.test(status);
 
-  if (alertEmails) {
+  if (alertEmails && underDailyCap_('alert', 60)) {
     var badgeBg = isGuest ? '#FFF1F2' : '#EFF6FF';
     var badgeCol = isGuest ? '#BE123C' : '#1D4ED8';
     var subjPrefix = isGuest ? '🌟 [New Guest Connect Card] ' : '🪪 [Connect Card] ';
@@ -225,17 +295,22 @@ function handleConnectNotifications_(ss, p) {
     MailApp.sendEmail(mailOpts);
   }
 
-  // Send Automated Warm Welcome Email to Guest if enabled & guest shared an email
-  var autoWelcome = resolveSetting_(p.autoWelcomeGuest, 'AUTO_WELCOME_GUEST', '1');
+  // Send Automated Warm Welcome Email to Guest if enabled & guest shared an email (once per address, daily-capped)
+  var autoWelcome = setting_('AUTO_WELCOME_GUEST', '1');
   var guestEmail = String(p.email || '').trim();
-  if (isGuest && autoWelcome === '1' && guestEmail && guestEmail.indexOf('@') > 0) {
-    sendGuestWelcomeEmail_(guestEmail, p.name, churchName, alertEmails, p);
+  if (isGuest && autoWelcome === '1' && /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(guestEmail)) {
+    var props = PropertiesService.getScriptProperties();
+    var welcomedKey = 'WELCOMED_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, guestEmail.toLowerCase()));
+    if (!props.getProperty(welcomedKey) && underDailyCap_('welcome', 25)) {
+      sendGuestWelcomeEmail_(guestEmail, p.name, churchName, alertEmails);
+      props.setProperty(welcomedKey, String(new Date().getTime()));
+    }
   }
 }
 
-function sendGuestWelcomeEmail_(guestEmail, guestName, churchName, replyToList, p) {
-  var subj = resolveSetting_(p.welcomeEmailSubject, 'WELCOME_EMAIL_SUBJECT', 'Welcome to ' + churchName + '!');
-  var bodyRaw = resolveSetting_(p.welcomeEmailBody, 'WELCOME_EMAIL_BODY', DEFAULT_WELCOME_BODY);
+function sendGuestWelcomeEmail_(guestEmail, guestName, churchName, replyToList) {
+  var subj = setting_('WELCOME_EMAIL_SUBJECT', 'Welcome to ' + churchName + '!');
+  var bodyRaw = setting_('WELCOME_EMAIL_BODY', DEFAULT_WELCOME_BODY);
   var firstName = String(guestName || '').trim().split(/\s+/)[0] || 'Friend';
   var bodyHtml = escHtml_(bodyRaw).replace(/\r?\n/g, '<br>');
 
@@ -266,9 +341,9 @@ function sendGuestWelcomeEmail_(guestEmail, guestName, churchName, replyToList, 
  * 2. Prayer Request: Respect Confidential (Pastors Only) vs Pastors & Prayer Team
  */
 function handlePrayerNotifications_(ss, p) {
-  var churchName = resolveSetting_(p.churchName, 'CHURCH_NAME', 'Christ United Methodist Church');
-  var pastorEmails = resolveSetting_(p.pastorPrayerEmails, 'PASTOR_PRAYER_EMAILS', '');
-  var teamEmails = resolveSetting_(p.prayerTeamEmails, 'PRAYER_TEAM_EMAILS', '');
+  var churchName = setting_('CHURCH_NAME', 'Christ United Methodist Church');
+  var pastorEmails = setting_('PASTOR_PRAYER_EMAILS', ownerEmail_());
+  var teamEmails = setting_('PRAYER_TEAM_EMAILS', '');
   var sharing = String(p.sharing || 'Pastors & Prayer Team').trim();
   var isConfidential = /confidential/i.test(sharing);
   var isPraise = /joy|praise/i.test(sharing);
@@ -276,7 +351,7 @@ function handlePrayerNotifications_(ss, p) {
   var recipients = isConfidential
     ? mergeEmailLists_(pastorEmails, '')
     : mergeEmailLists_(pastorEmails, teamEmails);
-  if (!recipients) return;
+  if (!recipients || !underDailyCap_('prayer', 60)) return;
 
   var headerBg = isConfidential ? '#881337' : (isPraise ? '#15803D' : '#1E1F4B');
   var tagPrefix = isConfidential
@@ -306,12 +381,12 @@ function handlePrayerNotifications_(ss, p) {
  * 3. Pastoral Care & Event RSVP Alert
  */
 function handleRsvpNotifications_(ss, p) {
-  var churchName = resolveSetting_(p.churchName, 'CHURCH_NAME', 'Christ United Methodist Church');
+  var churchName = setting_('CHURCH_NAME', 'Christ United Methodist Church');
   var recipients = mergeEmailLists_(
-    resolveSetting_(p.welcomeAlertEmails, 'WELCOME_ALERT_EMAILS', ''),
-    resolveSetting_(p.pastorPrayerEmails, 'PASTOR_PRAYER_EMAILS', '')
+    setting_('WELCOME_ALERT_EMAILS', ownerEmail_()),
+    setting_('PASTOR_PRAYER_EMAILS', '')
   );
-  if (!recipients) return;
+  if (!recipients || !underDailyCap_('rsvp', 40)) return;
 
   var subject = '📅 [' + (p.requestType || 'Care / Event RSVP') + '] ' + (p.author || '') + ' — ' + churchName;
   var html =
@@ -336,10 +411,13 @@ function readAttendanceRecords_(ss, targetDate) {
   var records = [];
   var attSheet = ss.getSheetByName('1_Attendance');
   if (!attSheet || attSheet.getLastRow() <= 1) return records;
+  var tz = ss.getSpreadsheetTimeZone() || 'America/Chicago';
   var cols = Math.max(12, attSheet.getLastColumn());
   var rows = attSheet.getRange(2, 1, attSheet.getLastRow() - 1, cols).getDisplayValues();
+  var rawDates = attSheet.getRange(2, 1, attSheet.getLastRow() - 1, 1).getValues();
   for (var i = 0; i < rows.length; i++) {
     var r = rows[i];
+    r[0] = cellDateStr_(rawDates[i][0], tz);
     if (!targetDate || r[0] === targetDate) {
       if (cols >= 16) {
         records.push({
@@ -367,10 +445,11 @@ function readHeadcountsForDate_(ss, targetDate) {
   var headcounts = {};
   var hcSheet = ss.getSheetByName('1_Headcounts');
   if (hcSheet && hcSheet.getLastRow() > 1) {
-    var hVals = hcSheet.getRange(2, 1, hcSheet.getLastRow() - 1, 3).getDisplayValues();
+    var tz = ss.getSpreadsheetTimeZone() || 'America/Chicago';
+    var hVals = hcSheet.getRange(2, 1, hcSheet.getLastRow() - 1, 3).getValues();
     for (var k = 0; k < hVals.length; k++) {
-      if (hVals[k][0] === targetDate) {
-        try { headcounts = JSON.parse(hVals[k][2] || '{}'); } catch (err) {}
+      if (cellDateStr_(hVals[k][0], tz) === targetDate) {
+        try { headcounts = JSON.parse(String(hVals[k][2] || '{}')); } catch (err) {}
       }
     }
   }
@@ -381,6 +460,9 @@ function ensureSheetWithHeaders_(ss, name, headers, bg) {
   var sheet = ss.getSheetByName(name);
   if (!sheet) {
     sheet = ss.insertSheet(name);
+    // Keep date-key columns as plain text so Google Sheets never auto-converts "2026-12-20" into a locale date
+    if (name === '1_Attendance' || name === '1_Headcounts') sheet.getRange('A:A').setNumberFormat('@');
+    if (name === '1_Attendance') sheet.getRange('P:P').setNumberFormat('@');
     sheet.appendRow(headers);
     sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground(bg || '#E2E8F0');
     sheet.setFrozenRows(1);
@@ -389,6 +471,8 @@ function ensureSheetWithHeaders_(ss, name, headers, bg) {
 }
 
 function saveAttendance_(p) {
+  // Paper-sheet entries and deletions can only come from an admin device holding the private key
+  if ((p.action === 'delete' || p.source === 'Paper') && !checkAdminKey_(p.adminKey)) return unauthorized_();
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   var isNewFirstTimeGuest = false;
@@ -469,12 +553,7 @@ function saveAttendance_(p) {
         email: p.email || '',
         phone: p.phone || '',
         interests: 'Checked in via Home 1-Tap Attendance',
-        notes: p.address ? ('Address: ' + p.address) : '',
-        churchName: p.churchName,
-        welcomeAlertEmails: p.welcomeAlertEmails,
-        autoWelcomeGuest: p.autoWelcomeGuest,
-        welcomeEmailSubject: p.welcomeEmailSubject,
-        welcomeEmailBody: p.welcomeEmailBody
+        notes: p.address ? ('Address: ' + p.address) : ''
       });
     } catch (guestMailErr) {
       Logger.log('1st-time guest check-in email error: ' + guestMailErr);
@@ -492,10 +571,11 @@ function saveHeadcount_(p) {
     var sheet = ensureSheetWithHeaders_(ss, '1_Headcounts', ['Bulletin Date', 'Updated At', 'Headcounts JSON'], '#E0F2FE');
     var bDate = String(p.bulletinDate || '');
     var foundRow = 0;
+    var tzH = ss.getSpreadsheetTimeZone() || 'America/Chicago';
     if (bDate && sheet.getLastRow() > 1) {
-      var dates = sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getDisplayValues();
+      var dates = sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues();
       for (var i = 0; i < dates.length; i++) {
-        if (dates[i][0] === bDate) { foundRow = i + 2; break; }
+        if (cellDateStr_(dates[i][0], tzH) === bDate) { foundRow = i + 2; break; }
       }
     }
     var row = [bDate, p.date || new Date(), p.headcountsJson || '{}'];
@@ -528,7 +608,7 @@ function configureWeeklyEmail_(p) {
     }
   }
 
-  if (hourStr !== 'off' && emails) {
+  if (hourStr !== 'off') {
     var hr = Math.max(0, Math.min(23, parseInt(hourStr, 10) || 13));
     ScriptApp.newTrigger('sendWeeklySundayAttendanceEmail')
       .timeBased()
@@ -541,11 +621,11 @@ function configureWeeklyEmail_(p) {
 }
 
 function sendReportNow_(p) {
-  var emails = String(p.emails || '').trim();
+  var emails = String(p.emails || '').trim() || setting_('REPORT_EMAILS', ownerEmail_());
   var bDate = String(p.bulletinDate || '').trim();
   var churchName = String(p.churchName || 'Christ United Methodist Church').trim();
   if (emails) {
-    sendAttendanceSummaryEmailForDate_(emails, bDate, churchName);
+    sendAttendanceSummaryEmailForDate_(emails, bDate, churchName, true);
   }
   return ContentService.createTextOutput('sent');
 }
@@ -555,20 +635,21 @@ function sendReportNow_(p) {
  */
 function sendWeeklySundayAttendanceEmail() {
   var props = PropertiesService.getScriptProperties();
-  var emails = props.getProperty('REPORT_EMAILS') || '';
+  var emails = props.getProperty('REPORT_EMAILS') || ownerEmail_();
   var churchName = props.getProperty('CHURCH_NAME') || 'Christ United Methodist Church';
   if (!emails) return;
 
   var tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone() || 'America/Chicago';
   var todayStr = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
-  sendAttendanceSummaryEmailForDate_(emails, todayStr, churchName);
+  sendAttendanceSummaryEmailForDate_(emails, todayStr, churchName, false);
 }
 
-function sendAttendanceSummaryEmailForDate_(emails, dateStr, churchName) {
+function sendAttendanceSummaryEmailForDate_(emails, dateStr, churchName, allowFallback) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var targetDate = dateStr;
   var records = readAttendanceRecords_(ss, targetDate);
-  if (records.length === 0) {
+  // Only manual "Send Report Now" falls back to the latest recorded date (the Sunday auto-report always reports today, even if 0)
+  if (records.length === 0 && allowFallback) {
     var allRecs = readAttendanceRecords_(ss, '');
     if (allRecs.length > 0) {
       targetDate = allRecs[allRecs.length - 1].bulletinDate;

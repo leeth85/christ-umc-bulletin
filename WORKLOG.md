@@ -1,0 +1,33 @@
+# WORKLOG — Christ UMC Digital Bulletin
+
+## 2026-12-19
+- **사용한 도구**: Antigravity (Playwright headless mobile Chrome 테스트, Node/Python 검증, Git/GitHub CLI)
+- **바꾼 내용**:
+  - 전체 앱 버그·보안 감사 후 7가지 핵심 버그/취약점 수정 (`docs/index.html`, `GoogleSheets_Code.gs`):
+    1. 초기 로드 시 `handleLogoError is not defined` JS 오류 수정
+    2. 출석 체크인 날짜를 주보 발행일 대신 **실제 예배 당일 로컬 날짜**로 기록하도록 수정 (주보가 지난 주 날짜여도 당일 출석으로 정상 집계)
+    3. `First-Time Guest`로 등록한 교인이 다음 주 재방문 시 자동으로 `Returning Guest`로 전환되도록 수정 (매주 첫 방문자로 중복 집계 방지)
+    4. 이름·예배명에 아포스트로피(`O'Brien`, `O'Neil` 등)가 들어갈 때 `onclick` 구문이 깨지는 이스케이프 버그 수정 (`jsArg`)
+    5. 데스크톱 PC 브라우저에서 불필요한 모바일 설치 배너가 뜨지 않도록 정리
+    6. Google Sheets 날짜 셀 자동 변환으로 통계 조회(`readAttendanceRecords_`, `readHeadcountsForDate_`)가 0으로 누락되는 버그 수정 및 일요일 자동 리포트의 과거 날짜 오발송 방지
+    7. Google Sheets 웹앱 보안 강화: 개인 이메일 하드코딩(오타 포함)을 공개 HTML에서 완전 제거하고, 비공개 `Private Sheet Admin Key`로 통계 조회·종이출석 입력·삭제·이메일 설정 보호 + 스팸 릴레이 방지 일일 발송 한도 적용
+- **다음 할 일**:
+  - Google Sheets 스프레드시트 생성 및 `GoogleSheets_Code.gs` Apps Script 웹앱(`/exec`) 배포 후 URL 연결
+  - Admin 모드에서 `Private Sheet Admin Key` 설정 및 이메일 자동화·주일 리포트 테스트
+  - Admin 기본 비밀번호 변경 및 이번 주 실제 주보(12월) 내용 업데이트
+
+## 2026-11-24
+- **사용한 도구**: Antigravity
+- **바꾼 내용**:
+  - 아이폰(Safari)·안드로이드(Chrome) 홈 화면 추가 가이드 배너 및 모달 구현
+  - 컨넥트 카드·첫 방문자 환영 이메일 및 기도제목(목회자 전용 비밀보장 포함)·심방/RSVP 즉시 이메일 자동화 추가
+  - 연령대별(Adult / Young Adult / Youth / Child) 원터치 가족 출석 체크인, 어드민 통계 대시보드, 종이 출석부 통합 및 주일 자동 이메일 리포트 추가
+- **다음 할 일**:
+  - 버그 점검 및 Google Sheets 연동 마무리
+
+## 2026-11-23
+- **사용한 도구**: Antigravity
+- **바꾼 내용**:
+  - Christ UMC 영문 디지털 주보 앱 구축, Tithe.ly 헌금·YouTube 생중계 연동, GitHub Pages(`/docs`) 배포, 인쇄용 QR 코드 사인 생성
+- **다음 할 일**:
+  - 원터치 출석 체크인 및 Google Sheets 자동화 구축
